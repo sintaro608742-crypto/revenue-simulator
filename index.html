@@ -9,6 +9,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icons/icon-192.png">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <style>
@@ -101,7 +102,7 @@
             gap: 10px;
         }
 
-        input[type="number"], select {
+        input[type="number"], input[type="text"], select {
             width: 100%;
             padding: 12px 15px;
             border: 2px solid #e0e0e0;
@@ -110,7 +111,7 @@
             transition: all 0.3s;
         }
 
-        input[type="number"]:focus, select:focus {
+        input[type="number"]:focus, input[type="text"]:focus, select:focus {
             outline: none;
             border-color: #667eea;
             box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
@@ -156,11 +157,131 @@
             color: white;
         }
 
-        /* Results Section */
-        .results-section {
-            margin-top: 30px;
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 0.85rem;
+            width: auto;
+            margin-top: 0;
         }
 
+        /* Business Model Info */
+        .model-info {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 10px;
+            border-left: 4px solid #667eea;
+            display: none;
+        }
+
+        .model-info.show {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .model-info h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .model-info p {
+            color: #555;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .model-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .model-tag {
+            background: white;
+            color: #667eea;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* Multi Product Section */
+        .products-list {
+            margin-top: 15px;
+        }
+
+        .product-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .product-item .remove-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 1;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 10px;
+            align-items: end;
+        }
+
+        @media (max-width: 600px) {
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .product-grid input, .product-grid select {
+            padding: 10px;
+            font-size: 0.9rem;
+        }
+
+        .product-grid label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .add-product-btn {
+            background: transparent;
+            border: 2px dashed #667eea;
+            color: #667eea;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .add-product-btn:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        /* Results Section */
         .result-card {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             border-radius: 15px;
@@ -175,6 +296,10 @@
 
         .result-card.orange {
             background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .result-card.blue {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
         }
 
         .result-label {
@@ -194,7 +319,154 @@
             margin-top: 5px;
         }
 
-        /* Chart Container */
+        /* 3 Scenarios */
+        .scenario-comparison {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 700px) {
+            .scenario-comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .scenario-box {
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .scenario-box.conservative {
+            background: linear-gradient(135deg, #a8c0ff 0%, #3f87a6 100%);
+            color: white;
+        }
+
+        .scenario-box.realistic {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .scenario-box.optimistic {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .scenario-title {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .scenario-revenue {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .scenario-detail {
+            font-size: 0.85rem;
+            opacity: 0.85;
+        }
+
+        .scenario-rate {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+
+        /* Milestones */
+        .milestones {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 30px 0;
+            padding: 0 10px;
+        }
+
+        .milestones::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+        }
+
+        .milestone-progress {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+
+        .milestone {
+            position: relative;
+            text-align: center;
+            z-index: 1;
+        }
+
+        .milestone-dot {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .milestone.achieved .milestone-dot {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .milestone.current .milestone-dot {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .milestone-label {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .milestone.achieved .milestone-label,
+        .milestone.current .milestone-label {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .milestone-amount {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        /* Growth Chart */
         .chart-container {
             margin-top: 20px;
             padding: 20px;
@@ -202,88 +474,33 @@
             border-radius: 15px;
         }
 
-        /* Scenario Comparison */
-        .scenario-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 15px;
-            margin-top: 20px;
-        }
-
-        @media (max-width: 600px) {
-            .scenario-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .scenario-card {
-            background: #f8f9fa;
-            border-radius: 12px;
-            padding: 15px;
-            text-align: center;
-            border: 2px solid transparent;
-            transition: all 0.3s;
-            cursor: pointer;
-        }
-
-        .scenario-card:hover {
-            border-color: #667eea;
-        }
-
-        .scenario-card.active {
-            border-color: #667eea;
-            background: rgba(102, 126, 234, 0.1);
-        }
-
-        .scenario-name {
-            font-weight: 600;
-            color: #333;
-            margin-bottom: 10px;
-        }
-
-        .scenario-price {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #667eea;
-        }
-
-        .scenario-detail {
-            font-size: 0.85rem;
-            color: #666;
-            margin-top: 5px;
-        }
-
-        /* Tabs */
-        .tabs {
+        .growth-phases {
             display: flex;
             gap: 10px;
-            margin-bottom: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
         }
 
-        .tab {
-            flex: 1;
-            padding: 12px;
-            background: #f0f0f0;
-            border: none;
-            border-radius: 10px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: #666;
-            cursor: pointer;
-            transition: all 0.3s;
+        .phase-badge {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
         }
 
-        .tab.active {
-            background: #667eea;
-            color: white;
+        .phase-badge.foundation {
+            background: #e3f2fd;
+            color: #1976d2;
         }
 
-        .tab-content {
-            display: none;
+        .phase-badge.growth {
+            background: #e8f5e9;
+            color: #388e3c;
         }
 
-        .tab-content.active {
-            display: block;
+        .phase-badge.stable {
+            background: #fff3e0;
+            color: #f57c00;
         }
 
         /* Table */
@@ -309,13 +526,12 @@
             background: #f8f9fa;
         }
 
-        /* Highlight Numbers */
         .highlight {
             color: #667eea;
             font-weight: 700;
         }
 
-        /* Tips Section */
+        /* Tips */
         .tips {
             background: #fff8e1;
             border-left: 4px solid #ffc107;
@@ -338,50 +554,34 @@
             margin-bottom: 5px;
         }
 
-        /* Progress Bar */
-        .progress-container {
-            background: #e0e0e0;
-            border-radius: 10px;
-            height: 20px;
-            margin-top: 10px;
-            overflow: hidden;
+        /* Risk Warning */
+        .risk-section {
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe0e0 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid #ffcdd2;
         }
 
-        .progress-bar {
-            height: 100%;
-            background: linear-gradient(90deg, #667eea, #764ba2);
-            border-radius: 10px;
-            transition: width 0.5s ease;
-        }
-
-        /* PDF Export Area */
-        #pdf-export-area {
-            background: white;
-            padding: 30px;
-            display: none;
-        }
-
-        .pdf-header {
-            text-align: center;
-            margin-bottom: 30px;
-            padding-bottom: 20px;
-            border-bottom: 2px solid #667eea;
-        }
-
-        .pdf-header h1 {
-            color: #667eea;
-            font-size: 1.8rem;
-        }
-
-        .pdf-section {
-            margin-bottom: 25px;
-        }
-
-        .pdf-section h3 {
-            color: #333;
+        .risk-section h4 {
+            color: #c62828;
             margin-bottom: 15px;
-            padding-bottom: 5px;
-            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .risk-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 10px;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        .risk-icon {
+            color: #f57c00;
         }
 
         footer {
@@ -397,7 +597,7 @@
     <div class="container">
         <header>
             <h1>💰 収益シミュレーター</h1>
-            <p>目標月収から必要な顧客数・単価を逆算</p>
+            <p>あなたのビジネスの可能性を数字で見える化</p>
         </header>
 
         <div class="main-content">
@@ -405,96 +605,47 @@
             <div class="card">
                 <h2>📊 基本設定</h2>
 
-                <div class="tabs">
-                    <button class="tab active" onclick="switchTab('goal')">目標から逆算</button>
-                    <button class="tab" onclick="switchTab('current')">現状から予測</button>
-                </div>
-
-                <!-- Goal-based Tab -->
-                <div id="tab-goal" class="tab-content active">
-                    <div class="input-group">
-                        <label>目標月収 <small>（税引前）</small></label>
-                        <div class="input-row">
-                            <input type="number" id="target-revenue" value="500000" min="0" step="10000">
-                            <span class="unit">円/月</span>
-                        </div>
-                    </div>
-
-                    <div class="input-group">
-                        <label>ビジネスモデル</label>
-                        <select id="business-model" onchange="updateBusinessModel()">
-                            <option value="service">コンサル・コーチング</option>
-                            <option value="online-course">オンライン講座・スクール</option>
-                            <option value="product">デジタル商品（教材・テンプレート）</option>
-                            <option value="subscription">サブスク（月額課金）</option>
-                            <option value="community">コミュニティ運営</option>
-                            <option value="seminar">セミナー・ワークショップ</option>
-                            <option value="writing">ライティング・記事作成</option>
-                            <option value="design">デザイン・クリエイティブ制作</option>
-                            <option value="programming">プログラミング・システム開発</option>
-                            <option value="agency">SNS運用代行・広告運用</option>
-                            <option value="physical">物販（EC・ハンドメイド）</option>
-                            <option value="affiliate">アフィリエイト・広告収入</option>
-                        </select>
-                    </div>
-
-                    <div class="input-group">
-                        <label>商品単価</label>
-                        <div class="input-row">
-                            <input type="number" id="unit-price" value="50000" min="0" step="1000">
-                            <span class="unit">円</span>
-                        </div>
-                    </div>
-
-                    <div class="input-group">
-                        <label>経費率 <small>（売上に対する経費の割合）</small></label>
-                        <div class="input-row">
-                            <input type="number" id="expense-rate" value="20" min="0" max="100">
-                            <span class="unit">%</span>
-                        </div>
-                    </div>
-
-                    <div class="input-group">
-                        <label>稼働可能時間</label>
-                        <div class="input-row">
-                            <input type="number" id="work-hours" value="20" min="1" max="168">
-                            <span class="unit">時間/週</span>
-                        </div>
+                <div class="input-group">
+                    <label>目標月収 <small>（税引前）</small></label>
+                    <div class="input-row">
+                        <input type="number" id="target-revenue" value="500000" min="0" step="10000">
+                        <span class="unit">円/月</span>
                     </div>
                 </div>
 
-                <!-- Current-based Tab -->
-                <div id="tab-current" class="tab-content">
-                    <div class="input-group">
-                        <label>現在の月間アクセス数（または見込み客数）</label>
-                        <div class="input-row">
-                            <input type="number" id="current-traffic" value="1000" min="0">
-                            <span class="unit">人/月</span>
-                        </div>
-                    </div>
+                <div class="input-group">
+                    <label>ビジネスモデル</label>
+                    <select id="business-model" onchange="updateBusinessModel()">
+                        <option value="service">コンサル・コーチング</option>
+                        <option value="online-course">オンライン講座・スクール</option>
+                        <option value="product">デジタル商品（教材・テンプレート）</option>
+                        <option value="subscription">サブスク（月額課金）</option>
+                        <option value="community">コミュニティ運営</option>
+                        <option value="seminar">セミナー・ワークショップ</option>
+                        <option value="writing">ライティング・記事作成</option>
+                        <option value="design">デザイン・クリエイティブ制作</option>
+                        <option value="programming">プログラミング・システム開発</option>
+                        <option value="agency">SNS運用代行・広告運用</option>
+                        <option value="physical">物販（EC・ハンドメイド）</option>
+                        <option value="affiliate">アフィリエイト・広告収入</option>
+                    </select>
+                    <div id="model-info" class="model-info"></div>
+                </div>
 
-                    <div class="input-group">
-                        <label>現在のコンバージョン率</label>
-                        <div class="input-row">
-                            <input type="number" id="current-cvr" value="1" min="0" max="100" step="0.1">
-                            <span class="unit">%</span>
-                        </div>
+                <!-- Multiple Products Section -->
+                <div class="input-group">
+                    <label>商品・サービス構成 <small>（複数設定可）</small></label>
+                    <div id="products-list" class="products-list">
+                        <!-- Products will be added here -->
                     </div>
+                    <button class="add-product-btn" onclick="addProduct()">+ 商品を追加</button>
+                </div>
 
-                    <div class="input-group">
-                        <label>商品単価</label>
-                        <div class="input-row">
-                            <input type="number" id="current-price" value="30000" min="0" step="1000">
-                            <span class="unit">円</span>
-                        </div>
-                    </div>
-
-                    <div class="input-group">
-                        <label>リピート率（該当する場合）</label>
-                        <div class="input-row">
-                            <input type="number" id="repeat-rate" value="30" min="0" max="100">
-                            <span class="unit">%</span>
-                        </div>
+                <div class="input-group">
+                    <label>稼働可能時間</label>
+                    <div class="input-row">
+                        <input type="number" id="work-hours" value="20" min="1" max="168">
+                        <span class="unit">時間/週</span>
                     </div>
                 </div>
 
@@ -514,73 +665,58 @@
             </div>
         </div>
 
-        <!-- Scenario Comparison -->
-        <div class="card" style="margin-top: 20px;" id="scenario-section" style="display: none;">
-            <h2>🔄 シナリオ比較</h2>
-            <p style="color: #666; margin-bottom: 15px;">3つの価格パターンで比較</p>
+        <!-- Milestones Section -->
+        <div class="card" style="margin-top: 20px; display: none;" id="milestone-section">
+            <h2>🎯 マイルストーン</h2>
+            <p style="color: #666; margin-bottom: 20px;">段階的な目標設定で着実にステップアップ</p>
 
-            <div class="scenario-grid" id="scenario-grid">
-                <!-- Scenarios will be generated by JS -->
-            </div>
-
-            <div class="chart-container">
-                <canvas id="comparison-chart"></canvas>
+            <div class="milestones" id="milestones">
+                <div class="milestone-progress" id="milestone-progress"></div>
+                <!-- Milestones will be generated -->
             </div>
         </div>
 
-        <!-- Monthly Projection -->
-        <div class="card" style="margin-top: 20px;" id="projection-section" style="display: none;">
-            <h2>📅 12ヶ月予測</h2>
+        <!-- 3 Scenarios Comparison -->
+        <div class="card" style="margin-top: 20px; display: none;" id="scenario-section">
+            <h2>📊 3パターンシナリオ比較</h2>
+            <p style="color: #666; margin-bottom: 15px;">楽観的・現実的・保守的な3つの視点で分析</p>
 
-            <div class="input-group" style="max-width: 300px;">
-                <label>月間成長率</label>
-                <div class="input-row">
-                    <input type="number" id="growth-rate" value="10" min="0" max="100" onchange="updateProjection()">
-                    <span class="unit">%</span>
+            <div class="scenario-comparison" id="scenario-comparison">
+                <!-- Scenarios will be generated -->
+            </div>
+
+            <div class="risk-section">
+                <h4>⚠️ リスクと注意点</h4>
+                <div id="risk-content">
+                    <!-- Risk content will be generated -->
                 </div>
+            </div>
+        </div>
+
+        <!-- Growth Projection -->
+        <div class="card" style="margin-top: 20px; display: none;" id="projection-section">
+            <h2>📈 成長シミュレーション</h2>
+
+            <div class="growth-phases">
+                <span class="phase-badge foundation">📚 1-3ヶ月: 土台作り</span>
+                <span class="phase-badge growth">🚀 4-8ヶ月: 急成長期</span>
+                <span class="phase-badge stable">✨ 9-12ヶ月: 安定期</span>
             </div>
 
             <div class="chart-container">
-                <canvas id="projection-chart"></canvas>
+                <canvas id="growth-chart"></canvas>
             </div>
 
             <table class="data-table" id="projection-table">
-                <!-- Table will be generated by JS -->
+                <!-- Table will be generated -->
             </table>
         </div>
 
-        <!-- Tips -->
-        <div class="card" style="margin-top: 20px;">
-            <h2>💡 収益アップのヒント</h2>
-
-            <div class="tips">
-                <h4>🎯 単価を上げるには</h4>
-                <ul>
-                    <li>パッケージ化して付加価値を追加</li>
-                    <li>結果保証・サポート期間の延長</li>
-                    <li>限定性・希少性を演出</li>
-                    <li>ターゲットをより絞る（専門特化）</li>
-                </ul>
-            </div>
-
-            <div class="tips" style="margin-top: 15px;">
-                <h4>📈 顧客数を増やすには</h4>
-                <ul>
-                    <li>無料コンテンツでリスト獲得</li>
-                    <li>紹介制度の導入</li>
-                    <li>SNS発信の継続</li>
-                    <li>広告の活用（予算がある場合）</li>
-                </ul>
-            </div>
-
-            <div class="tips" style="margin-top: 15px;">
-                <h4>🔄 継続収入を作るには</h4>
-                <ul>
-                    <li>サブスクリプションモデルの導入</li>
-                    <li>コミュニティ運営</li>
-                    <li>メンテナンス・サポート契約</li>
-                    <li>アップセル・クロスセルの設計</li>
-                </ul>
+        <!-- Tips based on business model -->
+        <div class="card" style="margin-top: 20px; display: none;" id="tips-section">
+            <h2>💡 成功のためのヒント</h2>
+            <div id="tips-content">
+                <!-- Tips will be generated based on business model -->
             </div>
         </div>
 
@@ -590,364 +726,482 @@
         </footer>
     </div>
 
-    <!-- PDF Export Hidden Area -->
-    <div id="pdf-export-area">
-        <div class="pdf-header">
-            <h1>💰 収益シミュレーション結果</h1>
-            <p id="pdf-date"></p>
-        </div>
-
-        <div class="pdf-section" id="pdf-settings">
-            <h3>📊 設定条件</h3>
-            <div id="pdf-settings-content"></div>
-        </div>
-
-        <div class="pdf-section" id="pdf-results">
-            <h3>📈 シミュレーション結果</h3>
-            <div id="pdf-results-content"></div>
-        </div>
-
-        <div class="pdf-section" id="pdf-scenarios">
-            <h3>🔄 シナリオ比較</h3>
-            <div id="pdf-scenarios-content"></div>
-        </div>
-
-        <div class="pdf-section">
-            <h3>💡 次のアクション</h3>
-            <div id="pdf-actions"></div>
-        </div>
-
-        <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e0e0e0;">
-            <p style="color: #888;">AI×マーケティング起業塾</p>
-        </div>
-    </div>
-
     <script>
         // Global variables
-        let currentTab = 'goal';
+        let products = [];
         let calculationResults = null;
-        let comparisonChart = null;
-        let projectionChart = null;
+        let growthChart = null;
+        let productIdCounter = 0;
 
-        // Tab switching
-        function switchTab(tab) {
-            currentTab = tab;
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        // Business model data with explanations
+        const businessModels = {
+            service: {
+                name: 'コンサル・コーチング',
+                price: 100000,
+                expense: 15,
+                hoursPerCustomer: 5,
+                description: '専門知識を活かして1対1でサポート。高単価を狙いやすいが、時間の限界がある。',
+                suitable: ['専門スキルがある人', '人と話すのが好きな人', '高単価を目指す人'],
+                tips: ['実績を見える化する', 'パッケージ化で価値を上げる', '継続契約を設計する'],
+                risks: ['体調不良で収入ゼロになるリスク', '時間の切り売りになりやすい']
+            },
+            'online-course': {
+                name: 'オンライン講座・スクール',
+                price: 50000,
+                expense: 20,
+                hoursPerCustomer: 2,
+                description: '一度作れば繰り返し販売可能。最初の作成に時間がかかるが、レバレッジが効く。',
+                suitable: ['教えるのが得意な人', '体系化できる知識がある人', '時間をかけて資産を作りたい人'],
+                tips: ['最初は小さく始める', 'フィードバックを元に改善', 'サポートコミュニティを作る'],
+                risks: ['最初の販売まで時間がかかる', '競合との差別化が必要']
+            },
+            product: {
+                name: 'デジタル商品',
+                price: 9800,
+                expense: 10,
+                hoursPerCustomer: 0.5,
+                description: 'テンプレートや教材など。低単価だが大量販売でスケール可能。',
+                suitable: ['コンテンツ制作が得意な人', '特定分野の専門家', '副業から始めたい人'],
+                tips: ['ニッチな悩みを解決する', 'バンドル販売で単価アップ', 'アフィリエイターと連携'],
+                risks: ['価格競争に巻き込まれやすい', '販売数を稼ぐ必要がある']
+            },
+            subscription: {
+                name: 'サブスク（月額課金）',
+                price: 5000,
+                expense: 20,
+                hoursPerCustomer: 0.5,
+                description: '毎月安定した収入が得られる。解約率との戦いになる。',
+                suitable: ['継続的に価値提供できる人', '安定収入を求める人', 'コミュニティ運営に興味がある人'],
+                tips: ['解約率を下げる施策を考える', '初月無料で入りやすく', '年払いプランで先に確保'],
+                risks: ['解約が続くとモチベーション低下', '常に新しい価値提供が必要']
+            },
+            community: {
+                name: 'コミュニティ運営',
+                price: 10000,
+                expense: 25,
+                hoursPerCustomer: 1,
+                description: '同じ志を持つ人を集める。運営に手間がかかるが、ファンベースになる。',
+                suitable: ['人をまとめるのが得意な人', 'ファンや仲間を作りたい人', '長期的なビジネスを目指す人'],
+                tips: ['最初の10人を大切にする', 'メンバー同士の交流を促進', '定期イベントで活性化'],
+                risks: ['荒れると一気に崩壊', '運営に時間を取られがち']
+            },
+            seminar: {
+                name: 'セミナー・ワークショップ',
+                price: 30000,
+                expense: 30,
+                hoursPerCustomer: 3,
+                description: '1対多で効率的に価値提供。バックエンド商品への導線に最適。',
+                suitable: ['人前で話すのが得意な人', '体験を通じて伝えたい人', 'バックエンドがある人'],
+                tips: ['オンラインとオフラインを組み合わせ', '満足度を高めて口コミを狙う', 'バックエンドへの導線を設計'],
+                risks: ['集客に失敗すると赤字', '準備に時間がかかる']
+            },
+            writing: {
+                name: 'ライティング・記事作成',
+                price: 30000,
+                expense: 5,
+                hoursPerCustomer: 4,
+                description: '文章力を活かしたサービス。案件数を増やせば安定するが、時間との戦い。',
+                suitable: ['文章を書くのが好きな人', 'コツコツ作業できる人', '専門知識をアウトプットしたい人'],
+                tips: ['専門特化で単価を上げる', 'ポートフォリオを充実させる', '継続案件を獲得する'],
+                risks: ['安い案件に消耗しがち', '体調不良で収入ゼロ']
+            },
+            design: {
+                name: 'デザイン・クリエイティブ制作',
+                price: 50000,
+                expense: 10,
+                hoursPerCustomer: 8,
+                description: 'デザインスキルを活かした仕事。ポートフォリオが重要。',
+                suitable: ['デザインスキルがある人', 'ビジュアルで価値を伝えたい人', 'クリエイティブな仕事がしたい人'],
+                tips: ['Before/Afterを見せる', 'パッケージプランを作る', 'テンプレ販売も検討'],
+                risks: ['修正地獄にハマりやすい', 'クライアントとの認識違い']
+            },
+            programming: {
+                name: 'プログラミング・システム開発',
+                price: 300000,
+                expense: 10,
+                hoursPerCustomer: 20,
+                description: '高単価だが工数もかかる。継続的なメンテナンス契約で安定化。',
+                suitable: ['プログラミングスキルがある人', '問題解決が好きな人', '高単価案件を狙いたい人'],
+                tips: ['得意分野に特化する', 'メンテナンス契約を必ず提案', '自社サービス開発も視野に'],
+                risks: ['バグ対応で時間を取られる', '要件変更リスク']
+            },
+            agency: {
+                name: 'SNS運用代行・広告運用',
+                price: 100000,
+                expense: 20,
+                hoursPerCustomer: 10,
+                description: '継続案件になりやすい。成果を出せば長期契約に。',
+                suitable: ['SNSに詳しい人', 'マーケティングが好きな人', '数字を追うのが好きな人'],
+                tips: ['成果報酬型も検討', 'レポート提出で信頼獲得', '広告費別で契約'],
+                risks: ['成果が出ないと解約', 'プラットフォーム依存']
+            },
+            physical: {
+                name: '物販（EC・ハンドメイド）',
+                price: 5000,
+                expense: 50,
+                hoursPerCustomer: 1,
+                description: '在庫リスクあるが、仕組み化でスケール可能。',
+                suitable: ['モノを作るのが好きな人', '仕入れルートがある人', 'EC運営に興味がある人'],
+                tips: ['利益率を意識する', '在庫管理を徹底', 'リピート購入を狙う'],
+                risks: ['在庫リスク', '価格競争', '発送の手間']
+            },
+            affiliate: {
+                name: 'アフィリエイト・広告収入',
+                price: 3000,
+                expense: 5,
+                hoursPerCustomer: 0.1,
+                description: '初期投資少なく始められる。成果が出るまで時間がかかる。',
+                suitable: ['コンテンツ作成が得意な人', '長期的に取り組める人', 'SEOに興味がある人'],
+                tips: ['特化ブログで攻める', 'SNSと組み合わせる', '高単価案件を選ぶ'],
+                risks: ['成果が出るまで半年〜1年', 'アルゴリズム変更リスク']
+            }
+        };
 
-            event.target.classList.add('active');
-            document.getElementById(`tab-${tab}`).classList.add('active');
+        // Milestone definitions
+        const milestoneTargets = [
+            { amount: 50000, label: '5万円', icon: '🌱' },
+            { amount: 100000, label: '10万円', icon: '🌿' },
+            { amount: 300000, label: '30万円', icon: '🌳' },
+            { amount: 500000, label: '50万円', icon: '💎' },
+            { amount: 1000000, label: '100万円', icon: '👑' }
+        ];
+
+        // Initialize with one product
+        document.addEventListener('DOMContentLoaded', () => {
+            addProduct();
+            updateBusinessModel();
+        });
+
+        // Add product function
+        function addProduct() {
+            const id = productIdCounter++;
+            const model = document.getElementById('business-model').value;
+            const modelData = businessModels[model];
+
+            products.push({
+                id,
+                name: modelData.name,
+                price: modelData.price,
+                quantity: 1
+            });
+
+            renderProducts();
         }
 
-        // Business model presets
+        // Remove product
+        function removeProduct(id) {
+            if (products.length <= 1) return;
+            products = products.filter(p => p.id !== id);
+            renderProducts();
+        }
+
+        // Render products list
+        function renderProducts() {
+            const container = document.getElementById('products-list');
+            container.innerHTML = products.map((p, index) => `
+                <div class="product-item">
+                    ${products.length > 1 ? `<button class="remove-btn" onclick="removeProduct(${p.id})">×</button>` : ''}
+                    <div class="product-grid">
+                        <div>
+                            <label>商品名</label>
+                            <input type="text" value="${p.name}" onchange="updateProduct(${p.id}, 'name', this.value)">
+                        </div>
+                        <div>
+                            <label>単価</label>
+                            <input type="number" value="${p.price}" onchange="updateProduct(${p.id}, 'price', this.value)">
+                        </div>
+                        <div>
+                            <label>月間販売数</label>
+                            <input type="number" value="${p.quantity}" min="1" onchange="updateProduct(${p.id}, 'quantity', this.value)">
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Update product
+        function updateProduct(id, field, value) {
+            const product = products.find(p => p.id === id);
+            if (product) {
+                product[field] = field === 'name' ? value : parseInt(value) || 0;
+            }
+        }
+
+        // Update business model info
         function updateBusinessModel() {
             const model = document.getElementById('business-model').value;
-            const priceInput = document.getElementById('unit-price');
-            const expenseInput = document.getElementById('expense-rate');
+            const data = businessModels[model];
+            const infoDiv = document.getElementById('model-info');
 
-            const presets = {
-                service: { price: 100000, expense: 15 },
-                'online-course': { price: 50000, expense: 20 },
-                product: { price: 9800, expense: 10 },
-                subscription: { price: 5000, expense: 20 },
-                community: { price: 10000, expense: 25 },
-                seminar: { price: 30000, expense: 30 },
-                writing: { price: 30000, expense: 5 },
-                design: { price: 50000, expense: 10 },
-                programming: { price: 300000, expense: 10 },
-                agency: { price: 100000, expense: 20 },
-                physical: { price: 5000, expense: 50 },
-                affiliate: { price: 3000, expense: 5 }
-            };
+            infoDiv.innerHTML = `
+                <h4>${data.name}</h4>
+                <p>${data.description}</p>
+                <p><strong>向いている人:</strong></p>
+                <div class="model-tags">
+                    ${data.suitable.map(s => `<span class="model-tag">${s}</span>`).join('')}
+                </div>
+            `;
+            infoDiv.classList.add('show');
 
-            priceInput.value = presets[model].price;
-            expenseInput.value = presets[model].expense;
+            // Update first product if exists
+            if (products.length > 0) {
+                products[0].name = data.name;
+                products[0].price = data.price;
+                renderProducts();
+            }
         }
 
         // Main calculation
         function calculate() {
-            if (currentTab === 'goal') {
-                calculateFromGoal();
-            } else {
-                calculateFromCurrent();
-            }
-        }
-
-        function calculateFromGoal() {
             const targetRevenue = parseInt(document.getElementById('target-revenue').value);
-            const unitPrice = parseInt(document.getElementById('unit-price').value);
-            const expenseRate = parseInt(document.getElementById('expense-rate').value) / 100;
             const workHours = parseInt(document.getElementById('work-hours').value);
-            const businessModel = document.getElementById('business-model').value;
+            const model = document.getElementById('business-model').value;
+            const modelData = businessModels[model];
 
-            // Calculate required customers
-            const requiredCustomers = Math.ceil(targetRevenue / unitPrice);
-            const grossRevenue = requiredCustomers * unitPrice;
-            const expenses = grossRevenue * expenseRate;
+            // Calculate from products
+            let totalRevenue = 0;
+            let totalCustomers = 0;
+            products.forEach(p => {
+                totalRevenue += p.price * p.quantity;
+                totalCustomers += p.quantity;
+            });
+
+            // If total revenue is less than target, calculate needed
+            const avgPrice = totalRevenue / totalCustomers || modelData.price;
+            const requiredCustomers = Math.ceil(targetRevenue / avgPrice);
+            const grossRevenue = requiredCustomers * avgPrice;
+            const expenses = grossRevenue * (modelData.expense / 100);
             const netRevenue = grossRevenue - expenses;
 
-            // Calculate time per customer (estimate based on business model)
-            const hoursPerCustomer = {
-                service: 5,
-                'online-course': 2,
-                product: 0.5,
-                subscription: 0.5,
-                community: 1,
-                seminar: 3,
-                writing: 4,
-                design: 8,
-                programming: 20,
-                agency: 10,
-                physical: 1,
-                affiliate: 0.1
-            };
-
-            const totalHoursNeeded = requiredCustomers * hoursPerCustomer[businessModel];
+            // Time calculation
+            const totalHoursNeeded = requiredCustomers * modelData.hoursPerCustomer;
             const monthlyAvailableHours = workHours * 4;
             const capacityUsage = (totalHoursNeeded / monthlyAvailableHours) * 100;
 
-            // Store results
             calculationResults = {
                 targetRevenue,
-                unitPrice,
-                expenseRate,
+                avgPrice,
                 requiredCustomers,
                 grossRevenue,
                 expenses,
                 netRevenue,
+                expenseRate: modelData.expense / 100,
                 workHours,
                 totalHoursNeeded,
                 capacityUsage,
-                businessModel
+                businessModel: model,
+                products: [...products]
             };
 
-            displayResults(calculationResults);
-            generateScenarios(calculationResults);
-            generateProjection(calculationResults);
+            displayResults();
+            generateMilestones();
+            generateScenarios();
+            generateGrowthChart();
+            generateTips();
+
+            // Show all sections
+            document.getElementById('milestone-section').style.display = 'block';
+            document.getElementById('scenario-section').style.display = 'block';
+            document.getElementById('projection-section').style.display = 'block';
+            document.getElementById('tips-section').style.display = 'block';
+
+            // Celebration if goal is achievable
+            if (capacityUsage <= 100) {
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            }
         }
 
-        function calculateFromCurrent() {
-            const traffic = parseInt(document.getElementById('current-traffic').value);
-            const cvr = parseFloat(document.getElementById('current-cvr').value) / 100;
-            const price = parseInt(document.getElementById('current-price').value);
-            const repeatRate = parseInt(document.getElementById('repeat-rate').value) / 100;
-
-            const newCustomers = Math.floor(traffic * cvr);
-            const repeatCustomers = Math.floor(newCustomers * repeatRate);
-            const totalCustomers = newCustomers + repeatCustomers;
-            const monthlyRevenue = totalCustomers * price;
-
-            calculationResults = {
-                traffic,
-                cvr: cvr * 100,
-                unitPrice: price,
-                repeatRate: repeatRate * 100,
-                newCustomers,
-                repeatCustomers,
-                totalCustomers,
-                monthlyRevenue,
-                requiredCustomers: totalCustomers,
-                targetRevenue: monthlyRevenue,
-                expenseRate: 0.2,
-                grossRevenue: monthlyRevenue,
-                netRevenue: monthlyRevenue * 0.8
-            };
-
-            displayCurrentResults(calculationResults);
-            generateScenarios(calculationResults);
-            generateProjection(calculationResults);
-        }
-
-        function displayResults(results) {
+        // Display results
+        function displayResults() {
+            const r = calculationResults;
             const container = document.getElementById('results-container');
 
-            const feasibilityClass = results.capacityUsage <= 80 ? 'green' :
-                                     results.capacityUsage <= 120 ? '' : 'orange';
-            const feasibilityText = results.capacityUsage <= 80 ? '✅ 実現可能' :
-                                    results.capacityUsage <= 120 ? '⚠️ やや厳しい' : '❌ 非現実的';
+            const feasibilityClass = r.capacityUsage <= 80 ? 'green' :
+                                     r.capacityUsage <= 120 ? 'blue' : 'orange';
+            const feasibilityText = r.capacityUsage <= 80 ? '✅ 余裕あり' :
+                                    r.capacityUsage <= 120 ? '⚠️ ギリギリ実現可能' : '❌ キャパオーバー';
+            const feasibilityAdvice = r.capacityUsage <= 80 ? '時間に余裕があります。さらに上を目指せます！' :
+                                      r.capacityUsage <= 120 ? '達成可能ですが、効率化が必要です。' : '単価アップか商品数見直しを検討しましょう。';
 
             container.innerHTML = `
                 <div class="result-card">
                     <div class="result-label">必要な顧客数</div>
-                    <div class="result-value">${results.requiredCustomers.toLocaleString()}<span style="font-size: 1rem;">人/月</span></div>
-                    <div class="result-sub">単価 ${results.unitPrice.toLocaleString()}円 × ${results.requiredCustomers}人</div>
+                    <div class="result-value">${r.requiredCustomers.toLocaleString()}<span style="font-size: 1rem;">人/月</span></div>
+                    <div class="result-sub">平均単価 ${Math.round(r.avgPrice).toLocaleString()}円</div>
                 </div>
 
                 <div class="result-card green">
-                    <div class="result-label">予想売上</div>
-                    <div class="result-value">${results.grossRevenue.toLocaleString()}<span style="font-size: 1rem;">円/月</span></div>
-                    <div class="result-sub">経費控除後: ${results.netRevenue.toLocaleString()}円</div>
+                    <div class="result-label">予想月収（税引前）</div>
+                    <div class="result-value">${r.grossRevenue.toLocaleString()}<span style="font-size: 1rem;">円</span></div>
+                    <div class="result-sub">経費控除後: ${r.netRevenue.toLocaleString()}円</div>
                 </div>
 
                 <div class="result-card ${feasibilityClass}">
                     <div class="result-label">実現可能性</div>
-                    <div class="result-value">${feasibilityText}</div>
-                    <div class="result-sub">稼働率: ${results.capacityUsage.toFixed(0)}%（${results.totalHoursNeeded.toFixed(1)}時間/${results.workHours * 4}時間）</div>
+                    <div class="result-value" style="font-size: 1.5rem;">${feasibilityText}</div>
+                    <div class="result-sub">${feasibilityAdvice}</div>
+                    <div class="result-sub" style="margin-top: 8px;">稼働率: ${r.capacityUsage.toFixed(0)}%（${r.totalHoursNeeded.toFixed(1)}h / ${r.workHours * 4}h）</div>
                 </div>
 
                 <div style="margin-top: 20px;">
-                    <h4 style="margin-bottom: 10px; color: #333;">詳細内訳</h4>
+                    <h4 style="margin-bottom: 10px; color: #333;">📋 商品別内訳</h4>
                     <table class="data-table">
-                        <tr><td>目標月収</td><td class="highlight">${results.targetRevenue.toLocaleString()}円</td></tr>
-                        <tr><td>商品単価</td><td>${results.unitPrice.toLocaleString()}円</td></tr>
-                        <tr><td>必要顧客数</td><td>${results.requiredCustomers}人</td></tr>
-                        <tr><td>売上高</td><td>${results.grossRevenue.toLocaleString()}円</td></tr>
-                        <tr><td>経費（${(results.expenseRate * 100).toFixed(0)}%）</td><td>-${results.expenses.toLocaleString()}円</td></tr>
-                        <tr><td>手取り</td><td class="highlight">${results.netRevenue.toLocaleString()}円</td></tr>
+                        <thead>
+                            <tr><th>商品名</th><th>単価</th><th>数量</th><th>小計</th></tr>
+                        </thead>
+                        <tbody>
+                            ${r.products.map(p => `
+                                <tr>
+                                    <td>${p.name}</td>
+                                    <td>${p.price.toLocaleString()}円</td>
+                                    <td>${p.quantity}個</td>
+                                    <td class="highlight">${(p.price * p.quantity).toLocaleString()}円</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
                     </table>
                 </div>
             `;
-
-            document.getElementById('scenario-section').style.display = 'block';
-            document.getElementById('projection-section').style.display = 'block';
         }
 
-        function displayCurrentResults(results) {
-            const container = document.getElementById('results-container');
+        // Generate milestones
+        function generateMilestones() {
+            const target = calculationResults.targetRevenue;
+            const container = document.getElementById('milestones');
+
+            // Find current milestone progress
+            let achievedCount = 0;
+            milestoneTargets.forEach((m, i) => {
+                if (target >= m.amount) achievedCount = i + 1;
+            });
+
+            const progressPercent = (achievedCount / milestoneTargets.length) * 100;
+            document.getElementById('milestone-progress').style.width = `${progressPercent}%`;
 
             container.innerHTML = `
-                <div class="result-card">
-                    <div class="result-label">予測月間売上</div>
-                    <div class="result-value">${results.monthlyRevenue.toLocaleString()}<span style="font-size: 1rem;">円/月</span></div>
-                </div>
-
-                <div class="result-card green">
-                    <div class="result-label">新規顧客</div>
-                    <div class="result-value">${results.newCustomers}<span style="font-size: 1rem;">人/月</span></div>
-                    <div class="result-sub">${results.traffic.toLocaleString()}アクセス × ${results.cvr}% CVR</div>
-                </div>
-
-                <div class="result-card orange">
-                    <div class="result-label">リピート顧客</div>
-                    <div class="result-value">${results.repeatCustomers}<span style="font-size: 1rem;">人/月</span></div>
-                    <div class="result-sub">リピート率 ${results.repeatRate}%</div>
-                </div>
-
-                <div style="margin-top: 20px;">
-                    <h4 style="margin-bottom: 10px; color: #333;">売上を2倍にするには</h4>
-                    <table class="data-table">
-                        <tr><td>アクセス数を2倍</td><td>${(results.traffic * 2).toLocaleString()}人</td></tr>
-                        <tr><td>CVRを2倍</td><td>${(results.cvr * 2).toFixed(1)}%</td></tr>
-                        <tr><td>単価を2倍</td><td>${(results.unitPrice * 2).toLocaleString()}円</td></tr>
-                        <tr><td>各指標1.3倍</td><td>1.3³ ≒ 2.2倍</td></tr>
-                    </table>
-                </div>
+                <div class="milestone-progress" id="milestone-progress" style="width: ${progressPercent}%"></div>
+                ${milestoneTargets.map((m, i) => {
+                    const status = target >= m.amount ? 'achieved' :
+                                   (i === achievedCount ? 'current' : '');
+                    return `
+                        <div class="milestone ${status}">
+                            <div class="milestone-dot">${m.icon}</div>
+                            <div class="milestone-label">月収</div>
+                            <div class="milestone-amount">${m.label}</div>
+                        </div>
+                    `;
+                }).join('')}
             `;
-
-            document.getElementById('scenario-section').style.display = 'block';
-            document.getElementById('projection-section').style.display = 'block';
         }
 
-        function generateScenarios(results) {
-            const basePrice = results.unitPrice;
+        // Generate 3 scenarios
+        function generateScenarios() {
+            const r = calculationResults;
+            const target = r.targetRevenue;
+
             const scenarios = [
-                { name: '低価格・高数量', price: Math.round(basePrice * 0.5), factor: 0.5 },
-                { name: '標準', price: basePrice, factor: 1 },
-                { name: '高価格・低数量', price: Math.round(basePrice * 2), factor: 2 }
+                {
+                    name: '保守的',
+                    class: 'conservative',
+                    factor: 0.6,
+                    cvr: '1%',
+                    desc: '慎重な見積もり'
+                },
+                {
+                    name: '現実的',
+                    class: 'realistic',
+                    factor: 1.0,
+                    cvr: '2%',
+                    desc: '標準的な達成率'
+                },
+                {
+                    name: '楽観的',
+                    class: 'optimistic',
+                    factor: 1.5,
+                    cvr: '3%',
+                    desc: '順調にいった場合'
+                }
             ];
 
-            const targetRevenue = results.targetRevenue || results.monthlyRevenue;
-
-            const grid = document.getElementById('scenario-grid');
-            grid.innerHTML = scenarios.map((s, i) => {
-                const customers = Math.ceil(targetRevenue / s.price);
+            const container = document.getElementById('scenario-comparison');
+            container.innerHTML = scenarios.map(s => {
+                const revenue = Math.round(target * s.factor);
+                const customers = Math.ceil(revenue / r.avgPrice);
                 return `
-                    <div class="scenario-card ${i === 1 ? 'active' : ''}" onclick="selectScenario(${i})">
-                        <div class="scenario-name">${s.name}</div>
-                        <div class="scenario-price">${s.price.toLocaleString()}円</div>
-                        <div class="scenario-detail">${customers}人必要</div>
-                        <div class="scenario-detail">月収: ${(customers * s.price).toLocaleString()}円</div>
+                    <div class="scenario-box ${s.class}">
+                        <div class="scenario-title">${s.name}</div>
+                        <div class="scenario-revenue">${(revenue / 10000).toFixed(0)}万円</div>
+                        <div class="scenario-detail">${customers}人 × ${Math.round(r.avgPrice).toLocaleString()}円</div>
+                        <div class="scenario-rate">${s.desc}</div>
                     </div>
                 `;
             }).join('');
 
-            // Update chart
-            updateComparisonChart(scenarios, targetRevenue);
+            // Generate risks
+            const modelData = businessModels[r.businessModel];
+            const riskContainer = document.getElementById('risk-content');
+            riskContainer.innerHTML = modelData.risks.map(risk => `
+                <div class="risk-item">
+                    <span class="risk-icon">⚠️</span>
+                    <span>${risk}</span>
+                </div>
+            `).join('') + `
+                <div class="risk-item">
+                    <span class="risk-icon">💡</span>
+                    <span><strong>対策:</strong> 複数の収入源を持つことでリスク分散を</span>
+                </div>
+            `;
         }
 
-        function updateComparisonChart(scenarios, targetRevenue) {
-            const ctx = document.getElementById('comparison-chart').getContext('2d');
-
-            if (comparisonChart) {
-                comparisonChart.destroy();
-            }
-
-            const data = scenarios.map(s => Math.ceil(targetRevenue / s.price));
-
-            comparisonChart = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: scenarios.map(s => s.name),
-                    datasets: [{
-                        label: '必要顧客数',
-                        data: data,
-                        backgroundColor: [
-                            'rgba(102, 126, 234, 0.7)',
-                            'rgba(118, 75, 162, 0.7)',
-                            'rgba(240, 147, 251, 0.7)'
-                        ],
-                        borderColor: [
-                            'rgba(102, 126, 234, 1)',
-                            'rgba(118, 75, 162, 1)',
-                            'rgba(240, 147, 251, 1)'
-                        ],
-                        borderWidth: 2,
-                        borderRadius: 8
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    plugins: {
-                        legend: { display: false },
-                        title: {
-                            display: true,
-                            text: '価格別の必要顧客数',
-                            font: { size: 14 }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            title: { display: true, text: '顧客数（人）' }
-                        }
-                    }
-                }
-            });
-        }
-
-        function generateProjection(results) {
-            updateProjection();
-        }
-
-        function updateProjection() {
-            if (!calculationResults) return;
-
-            const growthRate = parseInt(document.getElementById('growth-rate').value) / 100;
-            const baseRevenue = calculationResults.targetRevenue || calculationResults.monthlyRevenue;
+        // Generate growth chart with 3 phases
+        function generateGrowthChart() {
+            const r = calculationResults;
+            const target = r.targetRevenue;
 
             const months = [];
             const revenues = [];
-            const customers = [];
-            let cumulative = 0;
+            const phases = [];
 
             for (let i = 1; i <= 12; i++) {
-                const monthRevenue = Math.round(baseRevenue * Math.pow(1 + growthRate, i - 1));
-                const monthCustomers = Math.ceil(monthRevenue / calculationResults.unitPrice);
-                cumulative += monthRevenue;
-
                 months.push(`${i}月目`);
-                revenues.push(monthRevenue);
-                customers.push(monthCustomers);
+
+                let monthRevenue;
+                let phase;
+                const t = i / 12;
+
+                if (i <= 3) {
+                    // Foundation phase - slow growth (learning, building)
+                    const phase1t = i / 3;
+                    monthRevenue = target * 0.2 * Math.pow(phase1t, 1.5);
+                    phase = '土台作り';
+                } else if (i <= 8) {
+                    // Growth phase - rapid growth
+                    const phase2t = (i - 3) / 5;
+                    monthRevenue = target * (0.2 + 0.6 * Math.pow(phase2t, 1.2));
+                    phase = '急成長期';
+                } else {
+                    // Stable phase - approaching target
+                    const phase3t = (i - 8) / 4;
+                    monthRevenue = target * (0.8 + 0.2 * (1 - Math.pow(1 - phase3t, 2)));
+                    phase = '安定期';
+                }
+
+                revenues.push(Math.round(monthRevenue));
+                phases.push(phase);
             }
 
             // Update chart
-            const ctx = document.getElementById('projection-chart').getContext('2d');
+            const ctx = document.getElementById('growth-chart').getContext('2d');
 
-            if (projectionChart) {
-                projectionChart.destroy();
+            if (growthChart) {
+                growthChart.destroy();
             }
 
-            projectionChart = new Chart(ctx, {
+            growthChart = new Chart(ctx, {
                 type: 'line',
                 data: {
                     labels: months,
@@ -955,10 +1209,22 @@
                         label: '月間売上',
                         data: revenues,
                         borderColor: 'rgba(102, 126, 234, 1)',
-                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        backgroundColor: (context) => {
+                            const chart = context.chart;
+                            const {ctx, chartArea} = chart;
+                            if (!chartArea) return;
+                            const gradient = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
+                            gradient.addColorStop(0, 'rgba(102, 126, 234, 0.1)');
+                            gradient.addColorStop(1, 'rgba(118, 75, 162, 0.3)');
+                            return gradient;
+                        },
                         fill: true,
                         tension: 0.4,
-                        borderWidth: 3
+                        borderWidth: 3,
+                        pointBackgroundColor: revenues.map((_, i) =>
+                            i <= 2 ? '#1976d2' : i <= 7 ? '#388e3c' : '#f57c00'
+                        ),
+                        pointRadius: 5
                     }]
                 },
                 options: {
@@ -967,8 +1233,17 @@
                         legend: { display: false },
                         title: {
                             display: true,
-                            text: `12ヶ月売上予測（月${(growthRate * 100).toFixed(0)}%成長）`,
+                            text: '12ヶ月成長シミュレーション（3フェーズモデル）',
                             font: { size: 14 }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => {
+                                    const value = context.raw;
+                                    const phase = phases[context.dataIndex];
+                                    return [`売上: ${value.toLocaleString()}円`, `フェーズ: ${phase}`];
+                                }
+                            }
                         }
                     },
                     scales: {
@@ -984,24 +1259,26 @@
 
             // Update table
             const table = document.getElementById('projection-table');
+            let cumulative = 0;
             table.innerHTML = `
                 <thead>
                     <tr>
                         <th>月</th>
+                        <th>フェーズ</th>
                         <th>月間売上</th>
-                        <th>顧客数</th>
                         <th>累計売上</th>
                     </tr>
                 </thead>
                 <tbody>
                     ${months.map((m, i) => {
-                        const cumSum = revenues.slice(0, i + 1).reduce((a, b) => a + b, 0);
+                        cumulative += revenues[i];
+                        const phaseClass = i <= 2 ? 'foundation' : i <= 7 ? 'growth' : 'stable';
                         return `
                             <tr>
                                 <td>${m}</td>
+                                <td><span class="phase-badge ${phaseClass}" style="padding: 2px 8px; font-size: 0.75rem;">${phases[i]}</span></td>
                                 <td>${revenues[i].toLocaleString()}円</td>
-                                <td>${customers[i]}人</td>
-                                <td>${cumSum.toLocaleString()}円</td>
+                                <td class="highlight">${cumulative.toLocaleString()}円</td>
                             </tr>
                         `;
                     }).join('')}
@@ -1009,10 +1286,39 @@
             `;
         }
 
-        function selectScenario(index) {
-            document.querySelectorAll('.scenario-card').forEach((c, i) => {
-                c.classList.toggle('active', i === index);
-            });
+        // Generate tips based on business model
+        function generateTips() {
+            const model = calculationResults.businessModel;
+            const modelData = businessModels[model];
+            const container = document.getElementById('tips-content');
+
+            container.innerHTML = `
+                <div class="tips">
+                    <h4>🎯 ${modelData.name}で成功するコツ</h4>
+                    <ul>
+                        ${modelData.tips.map(tip => `<li>${tip}</li>`).join('')}
+                    </ul>
+                </div>
+
+                <div class="tips" style="margin-top: 15px; background: #e8f5e9; border-color: #4caf50;">
+                    <h4 style="color: #2e7d32;">📈 売上を上げる3つの方法</h4>
+                    <ul>
+                        <li><strong>単価を上げる:</strong> 付加価値を追加してパッケージ化</li>
+                        <li><strong>顧客数を増やす:</strong> 集客導線の強化、紹介制度</li>
+                        <li><strong>購入頻度を上げる:</strong> サブスク化、リピート商品の設計</li>
+                    </ul>
+                </div>
+
+                <div class="tips" style="margin-top: 15px; background: #e3f2fd; border-color: #2196f3;">
+                    <h4 style="color: #1976d2;">💡 次のステップ</h4>
+                    <ul>
+                        <li>まずは最初の1人のお客様を獲得する</li>
+                        <li>フィードバックをもらって商品を改善</li>
+                        <li>成功事例を作って集客に活用</li>
+                        <li>収入の柱を複数作ってリスク分散</li>
+                    </ul>
+                </div>
+            `;
         }
 
         // PDF Export
@@ -1025,7 +1331,6 @@
             const { jsPDF } = window.jspdf;
             const pdf = new jsPDF('p', 'mm', 'a4');
 
-            // Set font for Japanese
             pdf.setFont('helvetica');
 
             // Title
@@ -1044,14 +1349,14 @@
             pdf.text('基本情報', 20, 60);
 
             pdf.setFontSize(11);
-            const results = calculationResults;
+            const r = calculationResults;
             let y = 70;
 
             const info = [
-                `目標月収: ${(results.targetRevenue || results.monthlyRevenue).toLocaleString()}円`,
-                `商品単価: ${results.unitPrice.toLocaleString()}円`,
-                `必要顧客数: ${results.requiredCustomers}人`,
-                `経費率: ${(results.expenseRate * 100).toFixed(0)}%`
+                `目標月収: ${r.targetRevenue.toLocaleString()}円`,
+                `平均単価: ${Math.round(r.avgPrice).toLocaleString()}円`,
+                `必要顧客数: ${r.requiredCustomers}人`,
+                `稼働率: ${r.capacityUsage.toFixed(0)}%`
             ];
 
             info.forEach(line => {
@@ -1059,13 +1364,13 @@
                 y += 8;
             });
 
-            // Capture charts
+            // Chart
             y += 10;
             pdf.setFontSize(14);
-            pdf.text('12ヶ月予測グラフ', 20, y);
+            pdf.text('12ヶ月成長予測', 20, y);
 
             try {
-                const chartCanvas = document.getElementById('projection-chart');
+                const chartCanvas = document.getElementById('growth-chart');
                 const chartImage = chartCanvas.toDataURL('image/png');
                 pdf.addImage(chartImage, 'PNG', 20, y + 5, 170, 80);
             } catch (e) {
@@ -1077,11 +1382,10 @@
             pdf.setTextColor(128, 128, 128);
             pdf.text('AI×マーケティング起業塾', 105, 285, { align: 'center' });
 
-            // Save
             pdf.save('収益シミュレーション結果.pdf');
         }
 
-        // Service Worker Registration
+        // Service Worker
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW registration failed'));
         }
