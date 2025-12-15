@@ -423,10 +423,18 @@
                     <div class="input-group">
                         <label>ビジネスモデル</label>
                         <select id="business-model" onchange="updateBusinessModel()">
-                            <option value="service">サービス提供（コンサル・コーチング等）</option>
-                            <option value="product">デジタル商品（教材・テンプレート等）</option>
+                            <option value="service">コンサル・コーチング</option>
+                            <option value="online-course">オンライン講座・スクール</option>
+                            <option value="product">デジタル商品（教材・テンプレート）</option>
                             <option value="subscription">サブスク（月額課金）</option>
-                            <option value="affiliate">アフィリエイト</option>
+                            <option value="community">コミュニティ運営</option>
+                            <option value="seminar">セミナー・ワークショップ</option>
+                            <option value="writing">ライティング・記事作成</option>
+                            <option value="design">デザイン・クリエイティブ制作</option>
+                            <option value="programming">プログラミング・システム開発</option>
+                            <option value="agency">SNS運用代行・広告運用</option>
+                            <option value="physical">物販（EC・ハンドメイド）</option>
+                            <option value="affiliate">アフィリエイト・広告収入</option>
                         </select>
                     </div>
 
@@ -638,10 +646,18 @@
             const expenseInput = document.getElementById('expense-rate');
 
             const presets = {
-                service: { price: 50000, expense: 20 },
+                service: { price: 100000, expense: 15 },
+                'online-course': { price: 50000, expense: 20 },
                 product: { price: 9800, expense: 10 },
-                subscription: { price: 3000, expense: 15 },
-                affiliate: { price: 5000, expense: 5 }
+                subscription: { price: 5000, expense: 20 },
+                community: { price: 10000, expense: 25 },
+                seminar: { price: 30000, expense: 30 },
+                writing: { price: 30000, expense: 5 },
+                design: { price: 50000, expense: 10 },
+                programming: { price: 300000, expense: 10 },
+                agency: { price: 100000, expense: 20 },
+                physical: { price: 5000, expense: 50 },
+                affiliate: { price: 3000, expense: 5 }
             };
 
             priceInput.value = presets[model].price;
@@ -673,8 +689,16 @@
             // Calculate time per customer (estimate based on business model)
             const hoursPerCustomer = {
                 service: 5,
+                'online-course': 2,
                 product: 0.5,
-                subscription: 1,
+                subscription: 0.5,
+                community: 1,
+                seminar: 3,
+                writing: 4,
+                design: 8,
+                programming: 20,
+                agency: 10,
+                physical: 1,
                 affiliate: 0.1
             };
 
